@@ -1,0 +1,14 @@
+# Python lint settings of the FastAPI backend (same rules as ../system/pyproject.toml)
+line-length = 120
+target-version = "py311"
+include = ["backend/**/*.py"]
+
+[lint]
+select = ["E", "F", "W", "B", "C4", "SIM", "UP", "I", "RUF", "PL"]
+ignore = ["RUF001", "RUF002", "RUF003", "PLR0913", "PLR0917", "PLR2004", "C408", "SIM300", "PLC0415"]
+
+[lint.isort]
+known-first-party = ["mci_risk", "backend"]
+
+[lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.File", "fastapi.Query"]
