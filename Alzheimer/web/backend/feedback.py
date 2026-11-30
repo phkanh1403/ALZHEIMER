@@ -5,7 +5,7 @@ import json
 import sqlite3
 import uuid
 from contextlib import closing
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 SCHEMA = """CREATE TABLE IF NOT EXISTS clinician_feedback(
@@ -30,7 +30,7 @@ def list_items(path: Path) -> list[dict]:
 def add(path: Path, values: dict) -> dict:
     """Store one entry; a disagreement or a clinical caveat other than MRI quality is flagged for follow-up."""
     flagged = values.get("agreement") == "Disagree" or any(t != "MRI quality" for t in values.get("tags", []))
-    item = dict(id=f"feedback-{uuid.uuid4().hex}", created_at=datetime.now(UTC).isoformat(),
+    item = dict(id=f"feedback-{uuid.uuid4().hex}", created_at=datetime.now(timezone.utc).isoformat(),
                 status=FOLLOW_UP if flagged else LOGGED)
     with closing(_connect(path)) as db, db:
         db.execute("INSERT INTO clinician_feedback(id, created_at, status, payload) VALUES (?, ?, ?, ?)",
